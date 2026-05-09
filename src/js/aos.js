@@ -22,6 +22,8 @@ import elements from './helpers/elements';
  */
 let $aosElements = [];
 let initialized = false;
+let scrollHandler = null;
+let activeScrollContainer = null;
 
 /**
  * Default options
@@ -40,6 +42,7 @@ let options = {
   initClassName: 'aos-init',
   useClassNames: false,
   disableMutationObserver: false,
+  scrollContainer: null,
   throttleDelay: 99,
   debounceDelay: 50
 };
@@ -48,21 +51,39 @@ let options = {
 // http://browserhacks.com/#hack-e71d8692f65334173fee715c222cb805
 const isBrowserNotSupported = () => document.all && !window.atob;
 
+const getScrollContainer = function(scrollContainerOption) {
+  if (!scrollContainerOption) return window;
+
+  if (typeof scrollContainerOption === 'string') {
+    return document.querySelector(scrollContainerOption) || window;
+  }
+
+  return scrollContainerOption.addEventListener
+    ? scrollContainerOption
+    : window;
+};
+
 const initializeScroll = function initializeScroll() {
+  const scrollContainer = getScrollContainer(options.scrollContainer);
+
   // Extend elements objects in $aosElements with their positions
-  $aosElements = prepare($aosElements, options);
+  $aosElements = prepare($aosElements, options, scrollContainer);
   // Perform scroll event, to refresh view and show/hide elements
-  handleScroll($aosElements);
+  handleScroll($aosElements, scrollContainer);
+
+  if (scrollHandler && activeScrollContainer) {
+    activeScrollContainer.removeEventListener('scroll', scrollHandler);
+  }
+
+  scrollHandler = throttle(() => {
+    handleScroll($aosElements, scrollContainer);
+  }, options.throttleDelay);
+  activeScrollContainer = scrollContainer;
 
   /**
    * Handle scroll event to animate elements on scroll
    */
-  window.addEventListener(
-    'scroll',
-    throttle(() => {
-      handleScroll($aosElements, options.once);
-    }, options.throttleDelay)
-  );
+  scrollContainer.addEventListener('scroll', scrollHandler);
 
   return $aosElements;
 };
