@@ -1,5 +1,13 @@
 import detect from './detector';
 
+const getScrollTop = scrollContainer => {
+  if (!scrollContainer || scrollContainer === window) {
+    return window.pageYOffset;
+  }
+
+  return scrollContainer.scrollTop;
+};
+
 /**
  * Adds multiple classes on node
  * @param {DOMNode} node
@@ -80,7 +88,7 @@ const applyClasses = (el, top) => {
  * @param  {array} $elements         array of elements nodes
  * @return {void}
  */
-const handleScroll = $elements =>
-  $elements.forEach((el, i) => applyClasses(el, window.pageYOffset));
+const handleScroll = ($elements, scrollContainer) =>
+  $elements.forEach((el, i) => applyClasses(el, getScrollTop(scrollContainer)));
 
 export default handleScroll;

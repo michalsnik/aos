@@ -11,8 +11,33 @@
 import getOffset from './../libs/offset';
 import getInlineOption from './getInlineOption';
 
-export const getPositionIn = (el, defaultOffset, defaultAnchorPlacement) => {
-  const windowHeight = window.innerHeight;
+const getScrollContainerHeight = scrollContainer => {
+  if (!scrollContainer || scrollContainer === window) {
+    return window.innerHeight;
+  }
+
+  return scrollContainer.clientHeight;
+};
+
+const getOffsetTop = (el, scrollContainer) => {
+  if (!scrollContainer || scrollContainer === window) {
+    return getOffset(el).top;
+  }
+
+  return (
+    getOffset(el).top -
+    getOffset(scrollContainer).top +
+    scrollContainer.scrollTop
+  );
+};
+
+export const getPositionIn = (
+  el,
+  defaultOffset,
+  defaultAnchorPlacement,
+  scrollContainer
+) => {
+  const containerHeight = getScrollContainerHeight(scrollContainer);
   const anchor = getInlineOption(el, 'anchor');
   const inlineAnchorPlacement = getInlineOption(el, 'anchor-placement');
   const additionalOffset = Number(
@@ -25,7 +50,7 @@ export const getPositionIn = (el, defaultOffset, defaultAnchorPlacement) => {
     finalEl = document.querySelectorAll(anchor)[0];
   }
 
-  let triggerPoint = getOffset(finalEl).top - windowHeight;
+  let triggerPoint = getOffsetTop(finalEl, scrollContainer) - containerHeight;
 
   switch (anchorPlacement) {
     case 'top-bottom':
@@ -38,30 +63,29 @@ export const getPositionIn = (el, defaultOffset, defaultAnchorPlacement) => {
       triggerPoint += finalEl.offsetHeight;
       break;
     case 'top-center':
-      triggerPoint += windowHeight / 2;
+      triggerPoint += containerHeight / 2;
       break;
     case 'center-center':
-      triggerPoint += windowHeight / 2 + finalEl.offsetHeight / 2;
+      triggerPoint += containerHeight / 2 + finalEl.offsetHeight / 2;
       break;
     case 'bottom-center':
-      triggerPoint += windowHeight / 2 + finalEl.offsetHeight;
+      triggerPoint += containerHeight / 2 + finalEl.offsetHeight;
       break;
     case 'top-top':
-      triggerPoint += windowHeight;
+      triggerPoint += containerHeight;
       break;
     case 'bottom-top':
-      triggerPoint += windowHeight + finalEl.offsetHeight;
+      triggerPoint += containerHeight + finalEl.offsetHeight;
       break;
     case 'center-top':
-      triggerPoint += windowHeight + finalEl.offsetHeight / 2;
+      triggerPoint += containerHeight + finalEl.offsetHeight / 2;
       break;
   }
 
   return triggerPoint + additionalOffset;
 };
 
-export const getPositionOut = (el, defaultOffset) => {
-  const windowHeight = window.innerHeight;
+export const getPositionOut = (el, defaultOffset, scrollContainer) => {
   const anchor = getInlineOption(el, 'anchor');
   const additionalOffset = getInlineOption(el, 'offset', defaultOffset);
   let finalEl = el;
@@ -70,7 +94,7 @@ export const getPositionOut = (el, defaultOffset) => {
     finalEl = document.querySelectorAll(anchor)[0];
   }
 
-  const elementOffsetTop = getOffset(finalEl).top;
+  const elementOffsetTop = getOffsetTop(finalEl, scrollContainer);
 
   return elementOffsetTop + finalEl.offsetHeight - additionalOffset;
 };

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>AOS - Scroll container demo</title>
+    <meta name="viewport" content="width=device-width">
+    <link rel="stylesheet" href="dist/aos.css" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 1400px;
+      }
+
+      .scroll-wrapper {
+        height: 240px;
+        margin: 40px;
+        overflow-y: auto;
+      }
+
+      .spacer {
+        height: 300px;
+      }
+
+      .aos-item {
+        height: 80px;
+        width: 80px;
+        background: #222;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="scroll-wrapper" class="scroll-wrapper">
+      <div class="spacer"></div>
+      <div data-id="1" class="aos-item" data-aos="fade-up"></div>
+      <div class="spacer"></div>
+      <div data-id="2" class="aos-item" data-aos="fade-up"></div>
+      <div class="spacer"></div>
+    </div>
+
+    <script src="dist/aos.js"></script>
+  </body>
+</html>
