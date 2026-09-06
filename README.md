@@ -2,7 +2,6 @@
 
 [![NPM version](https://img.shields.io/npm/v/aos.svg?style=flat)](https://npmjs.org/package/aos)
 [![NPM downloads](https://img.shields.io/npm/dm/aos.svg?style=flat)](https://npmjs.org/package/aos)
-[![Build Status](https://travis-ci.org/michalsnik/aos.svg?branch=master)](https://travis-ci.org/michalsnik/aos)
 [![Gitter](https://badges.gitter.im/michalsnik/aos.svg)](https://gitter.im/michalsnik/aos?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
 
 [![Twitter Follow](https://img.shields.io/twitter/follow/michalsnik.svg?style=social)](https://twitter.com/michalsnik) [![Twitter URL](https://img.shields.io/twitter/url/http/shields.io.svg?style=social)](https://twitter.com/home?status=AOS%20-%20Animate%20on%20Scroll%20library%0Ahttps%3A//github.com/michalsnik/aos)
@@ -12,7 +11,7 @@ Small library to animate elements on your page as you scroll.
 You may say it's like WOWJS, yeah - you're right, effect is similar to WOWJS, but I had a different idea how to make such a plugin, so here it is. CSS3 driven scroll animation library.
 
 AOS allows you to animate elements as you scroll down, and up.
-If you scroll back to top, elements will animate to it's previous state and are ready to animate again if you scroll down.
+If you scroll back to top, elements will animate to its previous state and are ready to animate again if you scroll down.
 
 👉 To get a better understanding how this actually works, I encourage you to check [my post on CSS-tricks](https://css-tricks.com/aos-css-driven-scroll-animation-library/).
 
@@ -193,7 +192,7 @@ There are several options that you can use to fit AOS perfectly into your projec
   disable: window.innerWidth < 1024
 ```
 
-There is also posibility to pass a `function`, which should at the end return `true` or `false`:
+There is also the possibility to pass a `function`, which should at the end return `true` or `false`:
 
 ```javascript
   disable: function () {
