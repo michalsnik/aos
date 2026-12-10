@@ -81,6 +81,7 @@ AOS.init({
   disableMutationObserver: false, // disables automatic mutations' detections (advanced)
   debounceDelay: 50, // the delay on debounce used while resizing window (advanced)
   throttleDelay: 99, // the delay on throttle used while scrolling the page (advanced)
+  scrollContainer: null, // selector or element; null uses the window
   
 
   // Settings that can be overridden on per-element basis, by `data-aos-*` attributes:
@@ -94,6 +95,25 @@ AOS.init({
 
 });
 ```
+
+#### Scrollable containers
+
+Use a selector or a DOM element when a modal or wrapper scrolls instead of the
+window:
+
+```javascript
+AOS.init({ scrollContainer: '#scroll-root' });
+```
+
+Only descendants of that element are initialized. Trigger offsets, anchor
+placements and mirror positions use its content viewport and scroll position.
+The container needs a constrained height and scrollable overflow. Both static
+and positioned containers are supported, including borders. `refresh()` and
+`refreshHard()` keep using the same container; reinitializing with a different
+container detaches the previous scroll handler. Pass `null` to return to window
+scrolling. An unmatched selector falls back to window scrolling.
+
+See `demo/container.html` for a runnable example.
 
 ### 2. Set animation using `data-aos` attribute:
 

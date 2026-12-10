@@ -11,8 +11,31 @@
 import getOffset from './../libs/offset';
 import getInlineOption from './getInlineOption';
 
-export const getPositionIn = (el, defaultOffset, defaultAnchorPlacement) => {
-  const windowHeight = window.innerHeight;
+// Layout offsets ignore AOS transforms and work even when a static scroll
+// container is not an element's offsetParent.
+const layoutTop = el => {
+  let top = 0;
+  while (el) {
+    top += el.offsetTop;
+    if (el.offsetParent) top += el.offsetParent.clientTop;
+    el = el.offsetParent;
+  }
+  return top;
+};
+
+const elementTop = (el, container) =>
+  container === window
+    ? getOffset(el).top
+    : layoutTop(el) - layoutTop(container) - container.clientTop;
+
+export const getPositionIn = (
+  el,
+  defaultOffset,
+  defaultAnchorPlacement,
+  container = window
+) => {
+  const windowHeight =
+    container === window ? window.innerHeight : container.clientHeight;
   const anchor = getInlineOption(el, 'anchor');
   const inlineAnchorPlacement = getInlineOption(el, 'anchor-placement');
   const additionalOffset = Number(
@@ -25,7 +48,7 @@ export const getPositionIn = (el, defaultOffset, defaultAnchorPlacement) => {
     finalEl = document.querySelectorAll(anchor)[0];
   }
 
-  let triggerPoint = getOffset(finalEl).top - windowHeight;
+  let triggerPoint = elementTop(finalEl, container) - windowHeight;
 
   switch (anchorPlacement) {
     case 'top-bottom':
@@ -60,8 +83,7 @@ export const getPositionIn = (el, defaultOffset, defaultAnchorPlacement) => {
   return triggerPoint + additionalOffset;
 };
 
-export const getPositionOut = (el, defaultOffset) => {
-  const windowHeight = window.innerHeight;
+export const getPositionOut = (el, defaultOffset, container = window) => {
   const anchor = getInlineOption(el, 'anchor');
   const additionalOffset = getInlineOption(el, 'offset', defaultOffset);
   let finalEl = el;
@@ -70,7 +92,7 @@ export const getPositionOut = (el, defaultOffset) => {
     finalEl = document.querySelectorAll(anchor)[0];
   }
 
-  const elementOffsetTop = getOffset(finalEl).top;
+  const elementOffsetTop = elementTop(finalEl, container);
 
   return elementOffsetTop + finalEl.offsetHeight - additionalOffset;
 };
