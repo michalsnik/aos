@@ -22,6 +22,8 @@ import elements from './helpers/elements';
  */
 let $aosElements = [];
 let initialized = false;
+let scrollContainer = window;
+let scrollHandler;
 
 /**
  * Default options
@@ -41,7 +43,8 @@ let options = {
   useClassNames: false,
   disableMutationObserver: false,
   throttleDelay: 99,
-  debounceDelay: 50
+  debounceDelay: 50,
+  scrollContainer: null
 };
 
 // Detect not supported browsers (<=IE9)
@@ -50,19 +53,21 @@ const isBrowserNotSupported = () => document.all && !window.atob;
 
 const initializeScroll = function initializeScroll() {
   // Extend elements objects in $aosElements with their positions
-  $aosElements = prepare($aosElements, options);
+  $aosElements = prepare($aosElements, options, scrollContainer);
   // Perform scroll event, to refresh view and show/hide elements
-  handleScroll($aosElements);
+  handleScroll($aosElements, scrollContainer);
 
   /**
    * Handle scroll event to animate elements on scroll
    */
-  window.addEventListener(
-    'scroll',
-    throttle(() => {
-      handleScroll($aosElements, options.once);
-    }, options.throttleDelay)
-  );
+  if (scrollHandler) {
+    scrollContainer.removeEventListener('scroll', scrollHandler);
+    scrollHandler.cancel();
+  }
+  scrollHandler = throttle(() => {
+    handleScroll($aosElements, scrollContainer);
+  }, options.throttleDelay);
+  scrollContainer.addEventListener('scroll', scrollHandler);
 
   return $aosElements;
 };
@@ -81,7 +86,7 @@ const refresh = function refresh(initialize = false) {
  * create array with new elements and trigger refresh
  */
 const refreshHard = function refreshHard() {
-  $aosElements = elements();
+  $aosElements = elements(scrollContainer);
 
   if (isDisabled(options.disable) || isBrowserNotSupported()) {
     return disable();
@@ -134,10 +139,20 @@ const isDisabled = function(optionDisable) {
  *   to window scroll event and fire once document is ready to set initial state
  */
 const init = function init(settings) {
+  if (scrollHandler) {
+    scrollContainer.removeEventListener('scroll', scrollHandler);
+    scrollHandler.cancel();
+    scrollHandler = null;
+  }
   options = Object.assign(options, settings);
+  const target =
+    typeof options.scrollContainer === 'string'
+      ? document.querySelector(options.scrollContainer)
+      : options.scrollContainer;
+  scrollContainer = target && target.nodeType === 1 ? target : window;
 
   // Create initial array with elements -> to be fullfilled later with prepare()
-  $aosElements = elements();
+  $aosElements = elements(scrollContainer);
 
   /**
    * Disable mutation observing if not supported
